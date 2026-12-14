@@ -11,12 +11,12 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "О поэте — биография Сергея Волошина",
   description:
-    "Биография Сергея Волошина: поэт, член Союза писателей России, автор книг «Тихая вода» и «Письма к северу». Публикации, премии, темы творчества и контакты для изданий.",
+    "Биография Сергея Волошина: поэт, член Союза писателей России, автор поэтических сборников «Fatum», «Мелафория», «Стихокардия» и литературоведческих статей.",
   alternates: { canonical: "/about" },
   openGraph: {
     title: "Сергей Волошин — биография поэта",
     description:
-      "Член Союза писателей России, автор четырёх книг. Биография, публикации, темы творчества.",
+      "Член Союза писателей России. Биография, сборники, статьи и публикации.",
     url: `${site.url}/about`,
     images: [{ url: "/images/desk.jpg", width: 1536, height: 1024, alt: "Сергей Волошин" }],
   },
@@ -145,10 +145,14 @@ export default async function AboutPage() {
               </div>
               <ol className="mt-6 space-y-4">
                 {[
-                  { year: "2025", title: "«Записки на полях»", note: "эссе и статьи" },
-                  { year: "2024", title: "«Тихая вода»", note: "четвёртая книга стихов" },
-                  { year: "2021", title: "«Письма к северу»", note: "книга стихов" },
-                  { year: "2017", title: "«Дорога в обратную сторону»", note: "первая книга" },
+                  {
+                    year: "2026",
+                    title: "Текстологический сдвиг и сквозной монтаж: деконструкция «неуместного» образа в поэме С. А. Есенина «Чёрный человек»",
+                    note: "научная литературоведческая статья",
+                  },
+                  { year: "2016", title: "«Стихокардия»", note: "поэтический сборник" },
+                  { year: "2015", title: "«Мелафория»", note: "авторский поэтический сборник" },
+                  { year: "2006", title: "«Fatum»", note: "первый поэтический сборник" },
                 ].map((item) => (
                   <li
                     key={item.title}
@@ -180,35 +184,6 @@ export default async function AboutPage() {
                   </li>
                 ))}
               </ul>
-
-              <div className="mt-7 border-t border-line pt-6">
-                <p className="text-[0.65rem] uppercase tracking-[0.2em] text-muted">Ссылки</p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {content.socials.length === 0 ? (
-                    <span className="text-xs text-muted">Ссылки не указаны.</span>
-                  ) : null}
-                  {content.socials.map((social) => (
-                    <a
-                      key={social.label}
-                      href={social.href}
-                      target="_blank"
-                      rel="me noopener noreferrer"
-                      className="border border-line px-3 py-1.5 text-xs text-ink-2 transition-colors hover:border-clay hover:text-clay"
-                    >
-                      {social.label}
-                    </a>
-                  ))}
-                </div>
-              </div>
-
-              <div className="mt-7 border-t border-line pt-6">
-                <p className="font-display text-xl leading-snug text-ink">
-                  «Поэзия начинается там, где человек согласен говорить тихо».
-                </p>
-                <p className="mt-2 text-xs uppercase tracking-[0.16em] text-muted">
-                  из интервью
-                </p>
-              </div>
 
               <Link
                 href="/contacts"
