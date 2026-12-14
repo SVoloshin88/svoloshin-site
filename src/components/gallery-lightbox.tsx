@@ -11,44 +11,86 @@ export type GalleryPhotoItem = {
 
 export function GalleryLightbox({ photos }: { photos: GalleryPhotoItem[] }) {
   const [index, setIndex] = useState<number | null>(null);
-  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const [entered, setEntered] = useState(false);
+  const [dragX, setDragX] = useState(0);
+  const [slideDir, setSlideDir] = useState<-1 | 0 | 1>(0);
+  const touchRef = useRef<{ x: number; y: number } | null>(null);
   const swipedRef = useRef(false);
   const current = index !== null ? photos[index] : null;
 
+  const step = (dir: -1 | 1) => {
+    if (photos.length <= 1) return;
+    setSlideDir(dir);
+    setIndex((i) => (i === null ? null : (i + dir + photos.length) % photos.length));
+  };
+
   useEffect(() => {
-    if (index === null) return;
+    if (index === null) {
+      setEntered(false);
+      setDragX(0);
+      return;
+    }
+    const raf = requestAnimationFrame(() => setEntered(true));
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setIndex(null);
-      if (e.key === "ArrowRight") setIndex((i) => (i === null ? null : (i + 1) % photos.length));
-      if (e.key === "ArrowLeft")
-        setIndex((i) => (i === null ? null : (i - 1 + photos.length) % photos.length));
+      if (e.key === "ArrowRight") step(1);
+      if (e.key === "ArrowLeft") step(-1);
     };
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
     return () => {
+      cancelAnimationFrame(raf);
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
     };
   }, [index, photos.length]);
 
+  useEffect(() => {
+    if (slideDir === 0) return;
+    const t = setTimeout(() => setSlideDir(0), 260);
+    return () => clearTimeout(t);
+  }, [index, slideDir]);
+
+  const offset = dragX !== 0 ? dragX : slideDir * 36;
+  const anim =
+    slideDir === 1
+      ? "lbFromRight 240ms cubic-bezier(0.22,1,0.36,1)"
+      : slideDir === -1
+        ? "lbFromLeft 240ms cubic-bezier(0.22,1,0.36,1)"
+        : undefined;
+
   return (
     <>
+      <style>{`
+        @keyframes lbFromRight {
+          from { opacity: 0.35; transform: translate3d(42px,0,0) scale(0.985); }
+          to { opacity: 1; transform: translate3d(0,0,0) scale(1); }
+        }
+        @keyframes lbFromLeft {
+          from { opacity: 0.35; transform: translate3d(-42px,0,0) scale(0.985); }
+          to { opacity: 1; transform: translate3d(0,0,0) scale(1); }
+        }
+      `}</style>
+
       <div className="columns-1 gap-5 space-y-5 sm:columns-2 lg:columns-3">
         {photos.map((photo, idx) => (
           <figure
             key={photo.id}
-            className="break-inside-avoid border border-line bg-white/[0.03] p-2.5"
+            className="break-inside-avoid border border-line bg-white/[0.03] p-2.5 transition-transform duration-200 active:scale-[0.98]"
           >
             <button
               type="button"
-              onClick={() => setIndex(idx)}
+              onClick={() => {
+                setSlideDir(0);
+                setIndex(idx);
+              }}
               className="group block w-full cursor-zoom-in overflow-hidden bg-black/20 text-left"
             >
               <img
                 src={photo.url}
                 alt={photo.caption ?? ""}
                 loading="lazy"
-                className="block h-auto w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                className="block h-auto w-full transition-transform duration-500 ease-out group-hover:scale-[1.03] group-active:scale-[1.04]"
               />
             </button>
             {photo.caption ? (
@@ -72,27 +114,29 @@ export function GalleryLightbox({ photos }: { photos: GalleryPhotoItem[] }) {
               }}
               onTouchStart={(e) => {
                 const t = e.touches[0];
-                touchStartRef.current = t ? { x: t.clientX, y: t.clientY } : null;
+                touchRef.current = t ? { x: t.clientX, y: t.clientY } : null;
                 swipedRef.current = false;
               }}
+              onTouchMove={(e) => {
+                const s = touchRef.current;
+                const t = e.touches[0];
+                if (!s || !t || photos.length <= 1) return;
+                const dx = t.clientX - s.x;
+                if (Math.abs(dx) > Math.abs(t.clientY - s.y)) setDragX(dx * 0.65);
+              }}
               onTouchEnd={(e) => {
-                const start = touchStartRef.current;
-                touchStartRef.current = null;
+                const s = touchRef.current;
+                touchRef.current = null;
                 const t = e.changedTouches[0];
-                if (!start || !t || photos.length <= 1) return;
-                const dx = t.clientX - start.x;
-                const dy = t.clientY - start.y;
-                if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy)) {
+                setDragX(0);
+                if (!s || !t || photos.length <= 1) return;
+                const dx = t.clientX - s.x;
+                if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(t.clientY - s.y)) {
                   swipedRef.current = true;
-                  setIndex((i) =>
-                    i === null
-                      ? null
-                      : dx < 0
-                        ? (i + 1) % photos.length
-                        : (i - 1 + photos.length) % photos.length
-                  );
+                  step(dx < 0 ? 1 : -1);
                 }
               }}
+              style={{ opacity: entered ? 1 : 0, transition: "opacity 220ms ease-out" }}
               className="fixed inset-0 z-[9999] flex touch-pan-y flex-col items-center justify-center bg-black/92 p-4 backdrop-blur-sm md:p-8"
             >
               <button
@@ -105,14 +149,13 @@ export function GalleryLightbox({ photos }: { photos: GalleryPhotoItem[] }) {
               >
                 Закрыть ✕
               </button>
-
               {photos.length > 1 ? (
                 <>
                   <button
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      setIndex((i) => (i === null ? null : (i - 1 + photos.length) % photos.length));
+                      step(-1);
                     }}
                     className="fixed left-4 top-1/2 z-[10000] -translate-y-1/2 cursor-pointer border border-white/25 bg-black/75 px-3.5 py-2.5 text-lg text-white hover:border-clay hover:text-clay"
                   >
@@ -122,7 +165,7 @@ export function GalleryLightbox({ photos }: { photos: GalleryPhotoItem[] }) {
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      setIndex((i) => (i === null ? null : (i + 1) % photos.length));
+                      step(1);
                     }}
                     className="fixed right-4 top-1/2 z-[10000] -translate-y-1/2 cursor-pointer border border-white/25 bg-black/75 px-3.5 py-2.5 text-lg text-white hover:border-clay hover:text-clay"
                   >
@@ -130,11 +173,18 @@ export function GalleryLightbox({ photos }: { photos: GalleryPhotoItem[] }) {
                   </button>
                 </>
               ) : null}
-
               <img
+                key={current.id}
                 src={current.url}
                 alt={current.caption ?? ""}
                 onClick={(e) => e.stopPropagation()}
+                style={{
+                  transform: entered
+                    ? `translate3d(${offset}px,0,0) scale(1)`
+                    : "translate3d(0,14px,0) scale(0.94)",
+                  transition: dragX !== 0 ? "none" : "transform 240ms cubic-bezier(0.22,1,0.36,1)",
+                  animation: anim,
+                }}
                 className="max-h-[80vh] max-w-[88vw] border border-clay/40 object-contain shadow-2xl"
               />
               {current.caption ? (
