@@ -40,6 +40,16 @@ function SectionHeading({
   description?: string;
   action?: { href: string; label: string };
 }) {
+  let pdfBooksCount = 0;
+  try {
+    const { pool } = await import("@/db");
+    const res = await pool.query("SELECT COUNT(*)::int AS count FROM pdf_books");
+    pdfBooksCount = Number(res.rows?.[0]?.count ?? 0);
+  } catch {
+    pdfBooksCount = 0;
+  }
+  const manualBooksCount = content.booksCount.trim();
+  const displayedBooksCount = manualBooksCount !== "" ? manualBooksCount : stats.collections + pdfBooksCount;
   return (
     <div className="mb-10 flex flex-col gap-6 border-b border-clay/20 pb-6 md:flex-row md:items-end md:justify-between">
       <div className="max-w-2xl">
@@ -157,7 +167,7 @@ export default async function HomePage() {
               </div>
               <div>
                 <dt className="text-[0.62rem] uppercase tracking-[0.2em] text-muted">Книг</dt>
-                <dd className="mt-1 font-display text-3xl text-ink">{stats.collections}</dd>
+                <dd className="mt-1 font-display text-3xl text-ink">{displayedBooksCount}</dd>
               </div>
               <div>
                 <dt className="text-[0.62rem] uppercase tracking-[0.2em] text-muted">Лет письма</dt>
