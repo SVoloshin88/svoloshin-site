@@ -249,11 +249,9 @@ export default async function HomePage() {
               <div className="leather-panel p-8">
                 <p className="eyebrow">Навигатор по архиву</p>
                 <p className="mt-4 font-display text-2xl leading-snug text-ink">
-                  «Стихи не спорят с тишиной — они её продолжают».
+                  
                 </p>
-                <p className="mt-3 text-xs uppercase tracking-[0.16em] text-muted">
-                  из записных книжек
-                </p>
+                <p className="mt-3 text-xs uppercase tracking-[0.16em] text-muted"></p>
                 <div className="mt-7 flex flex-col gap-3">
                   <Link
                     href="/collections"
