@@ -19,6 +19,7 @@ export function GalleryLightbox({ photos }: { photos: GalleryPhotoItem[] }) {
   const startRef = useRef<{ x: number; y: number; px: number; py: number } | null>(null);
   const pinchRef = useRef<{ d: number; s: number } | null>(null);
   const tapRef = useRef(0);
+  const touchTsRef = useRef(0);
   const blockRef = useRef(false);
   const current = index !== null ? photos[index] : null;
   const reset = useCallback(() => { setDragX(0); setSnap(false); setScale(1); setPan({ x: 0, y: 0 }); }, []);
@@ -86,9 +87,9 @@ export function GalleryLightbox({ photos }: { photos: GalleryPhotoItem[] }) {
             const s = startRef.current; startRef.current = null;
             const t = e.changedTouches[0]; if (!s || !t) return;
             const dx = t.clientX - s.x, dy = t.clientY - s.y;
-            if (Math.abs(dx) < 8 && Math.abs(dy) < 8) {
+            if (Math.abs(dx) < 18 && Math.abs(dy) < 18) {
               const now = Date.now();
-              if (now - tapRef.current < 280) { tapRef.current = 0; blockRef.current = true; toggleZoom(); return; }
+              if (now - tapRef.current < 350) { tapRef.current = 0; touchTsRef.current = now; blockRef.current = true; toggleZoom(); return; }
               tapRef.current = now; return;
             }
             if (scale > 1.02) { blockRef.current = true; return; }
@@ -103,7 +104,7 @@ export function GalleryLightbox({ photos }: { photos: GalleryPhotoItem[] }) {
             <button type="button" onClick={(e) => { e.stopPropagation(); step(-1); }} className="fixed left-4 top-1/2 z-[10000] -translate-y-1/2 cursor-pointer border border-white/25 bg-black/75 px-3.5 py-2.5 text-lg text-white hover:border-clay hover:text-clay">‹</button>
             <button type="button" onClick={(e) => { e.stopPropagation(); step(1); }} className="fixed right-4 top-1/2 z-[10000] -translate-y-1/2 cursor-pointer border border-white/25 bg-black/75 px-3.5 py-2.5 text-lg text-white hover:border-clay hover:text-clay">›</button>
           </>) : null}
-          <div onClick={(e) => e.stopPropagation()} onDoubleClick={toggleZoom} style={{ transform: tf, transition: snap ? "transform 180ms ease-out" : "none", transformOrigin: "center center", willChange: "transform" }}>
+          <div onClick={(e) => e.stopPropagation()} onDoubleClick={() => { if (Date.now() - touchTsRef.current > 500) toggleZoom(); }} style={{ transform: tf, transition: snap ? "transform 180ms ease-out" : "none", transformOrigin: "center center", willChange: "transform" }}>
             <img key={current.id} src={current.url} alt={current.caption ?? ""} draggable={false} style={{ animation: anim }} className="max-h-[80vh] max-w-[88vw] select-none border border-clay/40 object-contain shadow-2xl" />
           </div>
           {current.caption ? <p onClick={(e) => e.stopPropagation()} className="mt-3 max-w-2xl text-center text-sm text-paper/90">{current.caption}</p> : null}
