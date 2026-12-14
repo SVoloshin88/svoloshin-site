@@ -6,6 +6,17 @@ import { site } from "./site";
 
 export type Fact = { label: string; year: string };
 export type Social = { label: string; href: string; note: string };
+export type BibliographyItem = { year: string; title: string; note: string };
+const DEFAULT_BIBLIOGRAPHY: BibliographyItem[] = [
+  {
+    year: "2026",
+    title: "Текстологический сдвиг и сквозной монтаж: деконструкция «неуместного» образа в поэме С. А. Есенина «Чёрный человек»",
+    note: "научная литературоведческая статья",
+  },
+  { year: "2016", title: "«Стихокардия»", note: "поэтический сборник" },
+  { year: "2015", title: "«Мелафория»", note: "поэтический сборник" },
+  { year: "2006", title: "«Fatum»", note: "первый поэтический сборник" },
+];
 
 export type SiteContent = {
   author: string;
@@ -21,6 +32,7 @@ export type SiteContent = {
   facts: Fact[];
   publications: string[];
   socials: Social[];
+  bibliography: BibliographyItem[];
   heroImage: string;
   heroCaption: string;
   aboutImage: string;
@@ -32,7 +44,7 @@ export type SiteContent = {
 
 const DEMO_FACTS: Fact[] = [
   { label: "Fatum — первый поэтический сборник", year: "2006" },
-  { label: "Мелафория — авторский поэтический сборник", year: "2015" },
+  { label: "Мелафория — поэтический сборник", year: "2015" },
   { label: "Стихокардия — поэтический сборник", year: "2016" },
   { label: "Текстологический сдвиг и сквозной монтаж: деконструкция «неуместного» образа в поэме С. А. Есенина «Чёрный человек» — научная литературоведческая статья", year: "2026" },
 ];
@@ -61,6 +73,7 @@ export const defaultSiteContent: SiteContent = {
   facts: DEMO_FACTS,
   publications: [],
   socials: [],
+  bibliography: DEFAULT_BIBLIOGRAPHY,
   heroImage: "/images/hero.jpg",
   heroCaption: "",
   aboutImage: "/images/desk.jpg",
@@ -121,6 +134,16 @@ export async function getSiteContent(): Promise<SiteContent> {
       facts: asFacts(data.facts, defaultSiteContent.facts),
       publications: asStringArray(data.publications, defaultSiteContent.publications),
       socials: asSocials(data.socials, defaultSiteContent.socials),
+      bibliography: Array.isArray(data.bibliography)
+        ? data.bibliography
+            .filter((item): item is Record<string, unknown> => typeof item === "object" && item !== null)
+            .map((item) => ({
+              year: asString(item.year, ""),
+              title: asString(item.title, ""),
+              note: asString(item.note, ""),
+            }))
+            .filter((item) => item.title)
+        : defaultSiteContent.bibliography,
       heroImage: asString(data.heroImage, defaultSiteContent.heroImage),
       heroCaption: asString(data.heroCaption, defaultSiteContent.heroCaption),
       aboutImage: asString(data.aboutImage, defaultSiteContent.aboutImage),
@@ -245,5 +268,28 @@ export function parseSocials(input: string): Social[] {
 export function formatSocials(socials: Social[]): string {
   return socials
     .map((social) => [social.label, social.href, social.note].filter(Boolean).join(" | "))
+    .join("\n");
+}
+
+export function parseBibliography(input: string): BibliographyItem[] {
+  return input
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const parts = line.split(/[|｜¦]/).map((part) => part.trim());
+      if (parts.length === 1) return { year: "", title: parts[0], note: "" };
+      return {
+        year: parts[0] ?? "",
+        title: parts[1] ?? "",
+        note: parts.slice(2).join(" | "),
+      };
+    })
+    .filter((item) => item.title);
+}
+
+export function formatBibliography(items: BibliographyItem[]): string {
+  return items
+    .map((item) => [item.year, item.title, item.note].filter(Boolean).join(" | "))
     .join("\n");
 }

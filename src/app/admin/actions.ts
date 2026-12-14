@@ -11,6 +11,7 @@ import {
   defaultSiteContent,
   getSiteContent,
   parseFacts,
+  parseBibliography,
   parseSocials,
   saveImage,
   saveImageRecord,
@@ -405,6 +406,7 @@ export async function saveProfileAction(formData: FormData): Promise<void> {
       .map((item) => item.trim())
       .filter(Boolean),
     socials: parseSocials(String(formData.get("socials") ?? "")),
+    bibliography: parseBibliography(String(formData.get("bibliography") ?? "")),
     heroImage,
     heroCaption: optional("heroCaption"),
     aboutImage,

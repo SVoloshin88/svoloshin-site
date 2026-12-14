@@ -144,16 +144,7 @@ export default async function AboutPage() {
                 )}
               </div>
               <ol className="mt-6 space-y-4">
-                {[
-                  {
-                    year: "2026",
-                    title: "Текстологический сдвиг и сквозной монтаж: деконструкция «неуместного» образа в поэме С. А. Есенина «Чёрный человек»",
-                    note: "научная литературоведческая статья",
-                  },
-                  { year: "2016", title: "«Стихокардия»", note: "поэтический сборник" },
-                  { year: "2015", title: "«Мелафория»", note: "авторский поэтический сборник" },
-                  { year: "2006", title: "«Fatum»", note: "первый поэтический сборник" },
-                ].map((item) => (
+                {content.bibliography.map((item) => (
                   <li
                     key={item.title}
                     className="flex flex-col gap-1 border-b border-line/70 pb-4 sm:flex-row sm:items-baseline sm:gap-6"

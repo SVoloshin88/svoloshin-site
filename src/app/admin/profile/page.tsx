@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import {
   formatFacts,
+  formatBibliography,
   formatSocials,
   getSiteContent,
 } from "@/lib/site-content";
@@ -224,6 +225,19 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
                 rows={4}
                 defaultValue={formatSocials(content.socials)}
                 placeholder={"ВКонтакте | https://vk.com/… | новости\nСтихи.ру | https://stihi.ru/avtor/… | архив"}
+                className="field resize-y text-sm"
+              />
+            </div>
+            <div className="md:col-span-2">
+              <label htmlFor="bibliography" className="field-label">
+                Библиография: «год | название | подпись»
+              </label>
+              <textarea
+                id="bibliography"
+                name="bibliography"
+                rows={5}
+                defaultValue={formatBibliography(content.bibliography)}
+                placeholder={"2016 | «Стихокардия» | поэтический сборник\n2015 | «Мелафория» | поэтический сборник"}
                 className="field resize-y text-sm"
               />
             </div>
