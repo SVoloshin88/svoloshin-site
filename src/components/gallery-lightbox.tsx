@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 export type GalleryPhotoItem = {
@@ -11,6 +11,8 @@ export type GalleryPhotoItem = {
 
 export function GalleryLightbox({ photos }: { photos: GalleryPhotoItem[] }) {
   const [index, setIndex] = useState<number | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const swipedRef = useRef(false);
   const current = index !== null ? photos[index] : null;
 
   useEffect(() => {
@@ -61,8 +63,37 @@ export function GalleryLightbox({ photos }: { photos: GalleryPhotoItem[] }) {
       {current && typeof document !== "undefined"
         ? createPortal(
             <div
-              onClick={() => setIndex(null)}
-              className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-black/92 p-4 backdrop-blur-sm md:p-8"
+              onClick={() => {
+                if (swipedRef.current) {
+                  swipedRef.current = false;
+                  return;
+                }
+                setIndex(null);
+              }}
+              onTouchStart={(e) => {
+                const t = e.touches[0];
+                touchStartRef.current = t ? { x: t.clientX, y: t.clientY } : null;
+                swipedRef.current = false;
+              }}
+              onTouchEnd={(e) => {
+                const start = touchStartRef.current;
+                touchStartRef.current = null;
+                const t = e.changedTouches[0];
+                if (!start || !t || photos.length <= 1) return;
+                const dx = t.clientX - start.x;
+                const dy = t.clientY - start.y;
+                if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy)) {
+                  swipedRef.current = true;
+                  setIndex((i) =>
+                    i === null
+                      ? null
+                      : dx < 0
+                        ? (i + 1) % photos.length
+                        : (i - 1 + photos.length) % photos.length
+                  );
+                }
+              }}
+              className="fixed inset-0 z-[9999] flex touch-pan-y flex-col items-center justify-center bg-black/92 p-4 backdrop-blur-sm md:p-8"
             >
               <button
                 type="button"

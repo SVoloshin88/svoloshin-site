@@ -128,18 +128,18 @@ export default async function AboutPage() {
               <p className="mt-3 text-right text-[0.65rem] uppercase tracking-[0.18em] text-muted">
                 {content.city || content.heroCaption || content.author}
               </p>
-              <dl className="mt-6 grid grid-cols-3 gap-4 border-t border-line pt-6">
+              <dl className="mt-6 grid grid-cols-[auto_auto_minmax(0,1fr)] gap-4 border-t border-line pt-6">
                 <div>
                   <dt className="text-[0.62rem] uppercase tracking-[0.2em] text-muted">Текстов</dt>
-                  <dd className="mt-1 font-display text-3xl text-ink">{stats.works}</dd>
+                  <dd className="mt-1 font-display text-2xl text-ink sm:text-3xl">{stats.works}</dd>
                 </div>
                 <div>
                   <dt className="text-[0.62rem] uppercase tracking-[0.2em] text-muted">Книг</dt>
-                  <dd className="mt-1 font-display text-3xl text-ink">{displayedBooksCount}</dd>
+                  <dd className="mt-1 font-display text-2xl text-ink sm:text-3xl">{displayedBooksCount}</dd>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <dt className="text-[0.62rem] uppercase tracking-[0.2em] text-muted">Города</dt>
-                  <dd className="mt-1 font-display text-3xl text-ink">{content.city || "—"}</dd>
+                  <dd className="mt-1 break-words font-display text-xl leading-tight text-ink sm:text-2xl">{content.city || "—"}</dd>
                 </div>
               </dl>
             </div>
