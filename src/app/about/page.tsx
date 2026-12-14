@@ -22,33 +22,9 @@ export const metadata: Metadata = {
   },
 };
 
-function buildFaq(author: string): { question: string; answer: string }[] {
-  return [
-    {
-      question: `Кто такой ${author}?`,
-      answer: `${author} — поэт, член Союза писателей России. Пишет стихи, поэмы и эссе о литературе, выступает с чтениями и публикуется в литературной периодике.`,
-    },
-    {
-      question: `Где читать стихи ${author} онлайн?`,
-      answer:
-        "На этом сайте в разделе «Стихи и проза» опубликован архив: стихотворения, циклы, эссе и статьи. Тексты можно найти по названию, строке, теме, книге или году написания.",
-    },
-    {
-      question: "Можно ли перепечатывать тексты с сайта?",
-      answer:
-        "Цитирование с указанием автора и ссылкой на страницу текста разрешено. Для полной перепечатки, публикации в журнале или сборнике напишите через форму на странице «Контакты».",
-    },
-    {
-      question: "Как пригласить поэта на чтения?",
-      answer:
-        "Через контактную форму. Укажите дату, город, формат мероприятия и, если есть, ссылку на площадку. Ответ приходит в течение нескольких дней.",
-    },
-  ];
-}
 
 export default async function AboutPage() {
   const [stats, content] = await Promise.all([getSiteStats(), getSiteContent()]);
-  const faq = buildFaq(content.author);
 
   let pdfBooksCount = 0;
   try {
@@ -74,15 +50,6 @@ export default async function AboutPage() {
             name: `${content.author} — биография`,
             url: `${site.url}/about`,
             mainEntity: { "@id": `${site.url}/#person` },
-          },
-          {
-            "@context": "https://schema.org",
-            "@type": "FAQPage",
-            mainEntity: faq.map((item) => ({
-              "@type": "Question",
-              name: item.question,
-              acceptedAnswer: { "@type": "Answer", text: item.answer },
-            })),
           },
         ]}
       />
@@ -252,29 +219,6 @@ export default async function AboutPage() {
             </div>
           </aside>
         </div>
-
-        <section className="mt-16 border-t border-line pt-12">
-          <h2 className="font-display text-[2.2rem] leading-tight text-ink">Частые вопросы</h2>
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
-            {faq.map((item) => (
-              <details
-                key={item.question}
-                className="group border border-line bg-white/[0.03] p-5 open:bg-white/[0.06]"
-              >
-                <summary className="flex cursor-pointer items-start justify-between gap-4 font-display text-lg text-ink [&::-webkit-details-marker]:hidden">
-                  {item.question}
-                  <span
-                    aria-hidden="true"
-                    className="mt-1 text-clay transition-transform group-open:rotate-45"
-                  >
-                    +
-                  </span>
-                </summary>
-                <p className="mt-3 text-sm leading-relaxed text-ink-2/80">{item.answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
       </div>
     </>
   );
