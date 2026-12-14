@@ -13,21 +13,23 @@ export function GalleryLightbox({ photos }: { photos: GalleryPhotoItem[] }) {
   const [index, setIndex] = useState<number | null>(null);
   const [entered, setEntered] = useState(false);
   const [dragX, setDragX] = useState(0);
-  const [slideDir, setSlideDir] = useState<-1 | 0 | 1>(0);
+  const [dir, setDir] = useState<-1 | 0 | 1>(0);
   const touchRef = useRef<{ x: number; y: number } | null>(null);
   const swipedRef = useRef(false);
   const current = index !== null ? photos[index] : null;
 
-  const step = (dir: -1 | 1) => {
+  const step = (nextDir: -1 | 1) => {
     if (photos.length <= 1) return;
-    setSlideDir(dir);
-    setIndex((i) => (i === null ? null : (i + dir + photos.length) % photos.length));
+    setDir(nextDir);
+    setDragX(0);
+    setIndex((i) => (i === null ? null : (i + nextDir + photos.length) % photos.length));
   };
 
   useEffect(() => {
     if (index === null) {
       setEntered(false);
       setDragX(0);
+      setDir(0);
       return;
     }
     const raf = requestAnimationFrame(() => setEntered(true));
@@ -45,30 +47,27 @@ export function GalleryLightbox({ photos }: { photos: GalleryPhotoItem[] }) {
     };
   }, [index, photos.length]);
 
-  useEffect(() => {
-    if (slideDir === 0) return;
-    const t = setTimeout(() => setSlideDir(0), 260);
-    return () => clearTimeout(t);
-  }, [index, slideDir]);
-
-  const offset = dragX !== 0 ? dragX : slideDir * 36;
-  const anim =
-    slideDir === 1
-      ? "lbFromRight 240ms cubic-bezier(0.22,1,0.36,1)"
-      : slideDir === -1
-        ? "lbFromLeft 240ms cubic-bezier(0.22,1,0.36,1)"
-        : undefined;
+  const slideAnim =
+    dir === 1
+      ? "lbInRight 260ms cubic-bezier(0.22,1,0.36,1) both"
+      : dir === -1
+        ? "lbInLeft 260ms cubic-bezier(0.22,1,0.36,1) both"
+        : "lbZoomIn 220ms cubic-bezier(0.22,1,0.36,1) both";
 
   return (
     <>
       <style>{`
-        @keyframes lbFromRight {
-          from { opacity: 0.35; transform: translate3d(42px,0,0) scale(0.985); }
-          to { opacity: 1; transform: translate3d(0,0,0) scale(1); }
+        @keyframes lbInRight {
+          from { opacity: 0.4; transform: translate3d(38px,0,0); }
+          to { opacity: 1; transform: translate3d(0,0,0); }
         }
-        @keyframes lbFromLeft {
-          from { opacity: 0.35; transform: translate3d(-42px,0,0) scale(0.985); }
-          to { opacity: 1; transform: translate3d(0,0,0) scale(1); }
+        @keyframes lbInLeft {
+          from { opacity: 0.4; transform: translate3d(-38px,0,0); }
+          to { opacity: 1; transform: translate3d(0,0,0); }
+        }
+        @keyframes lbZoomIn {
+          from { opacity: 0; transform: scale(0.95); }
+          to { opacity: 1; transform: scale(1); }
         }
       `}</style>
 
@@ -81,7 +80,7 @@ export function GalleryLightbox({ photos }: { photos: GalleryPhotoItem[] }) {
             <button
               type="button"
               onClick={() => {
-                setSlideDir(0);
+                setDir(0);
                 setIndex(idx);
               }}
               className="group block w-full cursor-zoom-in overflow-hidden bg-black/20 text-left"
@@ -128,15 +127,19 @@ export function GalleryLightbox({ photos }: { photos: GalleryPhotoItem[] }) {
                 const s = touchRef.current;
                 touchRef.current = null;
                 const t = e.changedTouches[0];
-                setDragX(0);
-                if (!s || !t || photos.length <= 1) return;
+                if (!s || !t || photos.length <= 1) {
+                  setDragX(0);
+                  return;
+                }
                 const dx = t.clientX - s.x;
                 if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(t.clientY - s.y)) {
                   swipedRef.current = true;
                   step(dx < 0 ? 1 : -1);
+                } else {
+                  setDragX(0);
                 }
               }}
-              style={{ opacity: entered ? 1 : 0, transition: "opacity 220ms ease-out" }}
+              style={{ opacity: entered ? 1 : 0, transition: "opacity 200ms ease-out" }}
               className="fixed inset-0 z-[9999] flex touch-pan-y flex-col items-center justify-center bg-black/92 p-4 backdrop-blur-sm md:p-8"
             >
               <button
@@ -173,20 +176,21 @@ export function GalleryLightbox({ photos }: { photos: GalleryPhotoItem[] }) {
                   </button>
                 </>
               ) : null}
-              <img
-                key={current.id}
-                src={current.url}
-                alt={current.caption ?? ""}
+              <div
                 onClick={(e) => e.stopPropagation()}
                 style={{
-                  transform: entered
-                    ? `translate3d(${offset}px,0,0) scale(1)`
-                    : "translate3d(0,14px,0) scale(0.94)",
-                  transition: dragX !== 0 ? "none" : "transform 240ms cubic-bezier(0.22,1,0.36,1)",
-                  animation: anim,
+                  transform: `translate3d(${dragX}px,0,0)`,
+                  transition: dragX !== 0 ? "none" : "transform 200ms ease-out",
                 }}
-                className="max-h-[80vh] max-w-[88vw] border border-clay/40 object-contain shadow-2xl"
-              />
+              >
+                <img
+                  key={current.id}
+                  src={current.url}
+                  alt={current.caption ?? ""}
+                  style={{ animation: slideAnim }}
+                  className="max-h-[80vh] max-w-[88vw] border border-clay/40 object-contain shadow-2xl"
+                />
+              </div>
               {current.caption ? (
                 <p
                   onClick={(e) => e.stopPropagation()}

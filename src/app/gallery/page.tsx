@@ -21,8 +21,8 @@ export default async function GalleryPage() {
           const cover = album.cover_url || albumPhotos[0]?.url || "";
           const slug = album.slug || String(album.id);
           return (
-            <Link key={album.id} href={"/gallery/" + encodeURIComponent(slug)} className="group block border border-line bg-white/[0.03] p-4 transition-colors hover:border-clay">
-              {cover ? <div className="overflow-hidden bg-black/20"><img src={cover} alt={album.title} className="block h-auto w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]" /></div> : null}
+            <Link key={album.id} href={"/gallery/" + encodeURIComponent(slug)} className="group block border border-line bg-white/[0.03] p-4 transition-all duration-200 hover:border-clay active:scale-[0.98] active:border-clay">
+              {cover ? <div className="overflow-hidden bg-black/20"><img src={cover} alt={album.title} className="block h-auto w-full transition-transform duration-500 ease-out group-hover:scale-[1.03] group-active:scale-[1.04]" /></div> : null}
               <div className="mt-4 flex items-baseline justify-between gap-3">
                 <h2 className="font-display text-2xl text-ink group-hover:text-clay">{album.title}</h2>
                 <span className="shrink-0 text-xs text-muted">{albumPhotos.length} фото</span>
