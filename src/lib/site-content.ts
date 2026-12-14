@@ -214,16 +214,30 @@ export function formatFacts(facts: Fact[]): string {
 /** Parses "Название | https://ссылка | подпись" lines. */
 export function parseSocials(input: string): Social[] {
   return input
-    .split("\n")
+    .split(/\r?\n/)
     .map((line) => line.trim())
     .filter(Boolean)
     .map((line) => {
-      const [label, href, note] = line.split("|");
-      return {
-        label: (label ?? "").trim(),
-        href: (href ?? "").trim(),
-        note: (note ?? "").trim(),
-      };
+      const parts = line.split(/[|｜¦]/).map((part) => part.trim());
+      let label = "";
+      let rawHref = "";
+      let note = "";
+      if (parts.length === 1) {
+        rawHref = parts[0];
+      } else {
+        label = parts[0] ?? "";
+        rawHref = parts[1] ?? "";
+        note = parts.slice(2).join(" | ");
+      }
+      const href = rawHref
+        ? /^(https?:\/\/|mailto:|tel:|\/)/i.test(rawHref)
+          ? rawHref
+          : "https://" + rawHref
+        : "";
+      if (!label && href) {
+        label = href.replace(/^https?:\/\/(www\.)?/i, "").split("/")[0] || href;
+      }
+      return { label, href, note };
     })
     .filter((social) => social.label && social.href);
 }
