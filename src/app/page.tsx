@@ -40,16 +40,6 @@ function SectionHeading({
   description?: string;
   action?: { href: string; label: string };
 }) {
-  let pdfBooksCount = 0;
-  try {
-    const { pool } = await import("@/db");
-    const res = await pool.query("SELECT COUNT(*)::int AS count FROM pdf_books");
-    pdfBooksCount = Number(res.rows?.[0]?.count ?? 0);
-  } catch {
-    pdfBooksCount = 0;
-  }
-  const manualBooksCount = content.booksCount.trim();
-  const displayedBooksCount = manualBooksCount !== "" ? manualBooksCount : stats.collections + pdfBooksCount;
   return (
     <div className="mb-10 flex flex-col gap-6 border-b border-clay/20 pb-6 md:flex-row md:items-end md:justify-between">
       <div className="max-w-2xl">
@@ -84,6 +74,16 @@ export default async function HomePage() {
     getYears(),
     getLatestPhotos(6),
   ]);
+  let pdfBooksCount = 0;
+  try {
+    const { pool } = await import("@/db");
+    const res = await pool.query("SELECT COUNT(*)::int AS count FROM pdf_books");
+    pdfBooksCount = Number(res.rows?.[0]?.count ?? 0);
+  } catch {
+    pdfBooksCount = 0;
+  }
+  const manualBooksCount = content.booksCount.trim();
+  const displayedBooksCount = manualBooksCount !== "" ? manualBooksCount : stats.collections + pdfBooksCount;
 
   const yearMin = years.length ? Math.min(...years.map((row) => row.year)) : 2004;
   const yearMax = years.length ? Math.max(...years.map((row) => row.year)) : 2025;
