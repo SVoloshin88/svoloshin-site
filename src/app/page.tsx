@@ -190,14 +190,10 @@ export default async function HomePage() {
 
       {/* Credentials strip */}
       <section className="leather border-y border-clay/20">
-        <div className="container-page flex items-center justify-between py-4 text-[0.72rem] uppercase tracking-[0.06em] text-muted flex lg:flex-nowrap items-center justify-between text-[0.65rem] tracking-[0.06em] whitespace-nowrap flex lg:flex-nowrap items-center justify-between text-[0.65rem] tracking-[0.06em] whitespace-nowrap flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-3 gap-y-1 text-[0.65rem] tracking-[0.06em] whitespace-nowrap">
+        <div className="container-page flex flex-col items-start gap-y-1.5 py-4 text-[0.65rem] uppercase tracking-[0.06em] text-muted lg:flex-row lg:items-center lg:justify-between lg:gap-x-3 lg:whitespace-nowrap">
           {content.facts.slice(0, 4).map((fact, index) => (
-            <span key={fact.label} className="flex items-center flex lg:flex-nowrap items-center justify-between text-[0.65rem] tracking-[0.06em] whitespace-nowrap flex lg:flex-nowrap items-center justify-between text-[0.65rem] tracking-[0.06em] whitespace-nowrap flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-3 gap-y-1 text-[0.65rem] tracking-[0.06em] whitespace-nowrap">
-              {index > 0 ? (
-                <span aria-hidden="true" className="text-line">
-                  ·
-                </span>
-              ) : null}
+            <span key={fact.label} className="flex items-center gap-x-3 text-left">
+              {index > 0 ? <span aria-hidden="true" className="hidden text-line lg:inline">·</span> : null}
               <span>{fact.label}</span>
             </span>
           ))}

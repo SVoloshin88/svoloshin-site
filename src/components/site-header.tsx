@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getSiteContent } from "@/lib/site-content";
+import { MobileNav } from "@/components/mobile-nav";
 
 const links = [
   { href: "/about", label: "О поэте" },
@@ -52,30 +53,7 @@ export async function SiteHeader() {
             Читать
           </Link>
 
-          <details className="group relative md:hidden">
-            <summary className="flex h-10 w-10 cursor-pointer items-center justify-center border border-line text-ink-2 [&::-webkit-details-marker]:hidden">
-              <span className="sr-only">Открыть меню</span>
-              <svg width="18" height="12" viewBox="0 0 18 12" fill="none" aria-hidden="true">
-                <path d="M0 1h18M0 6h18M0 11h18" stroke="currentColor" strokeWidth="1.2" />
-              </svg>
-            </summary>
-            <div className="absolute right-0 top-12 w-60 border border-line bg-paper p-2 shadow-xl">
-              {links.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="block px-3 py-2.5 text-sm text-ink-2 hover:bg-paper-2 hover:text-clay"
-                >
-                  {link.label}
-                </Link>
-              ))}
-              <div className="mt-2 border-t border-line pt-2">
-                <Link href="/admin" className="block px-3 py-2 text-xs text-muted hover:text-clay">
-                  Кабинет автора
-                </Link>
-              </div>
-            </div>
-          </details>
+          <MobileNav links={links} />
         </div>
       </div>
     </header>
