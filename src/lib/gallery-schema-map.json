@@ -1,0 +1,12 @@
+{
+  "albumTable": "gallery_albums",
+  "photoTable": "gallery_photos",
+  "aId": "id",
+  "aTitle": "title",
+  "aDesc": "description",
+  "aCover": "cover_media_id",
+  "pId": "id",
+  "pAlbumId": "album_id",
+  "pUrl": null,
+  "pCaption": "caption"
+}

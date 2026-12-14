@@ -1,0 +1,495 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #241b14;
+  --color-paper-2: #2e231a;
+  --color-paper-3: #382b20;
+  --color-ink: #f0e6d6;
+  --color-ink-2: #d6c8b4;
+  --color-muted: #a3927d;
+  --color-line: #4d3d30;
+  --color-clay: #d98254;
+  --color-clay-2: #e89b72;
+  --color-olive: #98a87e;
+
+  --font-display: "Cormorant Garamond", "Georgia", "Times New Roman", serif;
+  --font-reading: "Lora", "PT Serif", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+}
+    body {
+    background-color: #1c1510;
+    background-image: url("/images/leather.png");
+    background-size: 360px 360px;
+    background-repeat: repeat;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--color-clay) 35%, transparent);
+    color: #fdf8ee;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+}
+
+@layer components {
+  .container-page {
+    width: 100%;
+    max-width: 78rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .container-page {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-clay-2);
+    font-weight: 500;
+  }
+
+  /* Poem body: high-contrast readable serif, generous leading */
+  .poem-text {
+    font-family: var(--font-reading);
+    font-weight: 400;
+    font-style: normal;
+    white-space: pre-line;
+    font-size: 1.1875rem;
+    line-height: 1.95;
+    letter-spacing: 0.002em;
+    color: #ece2d1;
+    text-wrap: pretty;
+  }
+
+  @media (min-width: 768px) {
+    .poem-text {
+      font-size: 1.3125rem;
+      line-height: 2.05;
+    }
+  }
+
+  .poem-text-preview {
+    font-family: var(--font-reading);
+    font-size: 0.98rem;
+    line-height: 1.8;
+    color: #d7cbb8;
+    white-space: pre-line;
+  }
+
+  .paper-grain {
+    background-color: var(--color-paper);
+    background-image: radial-gradient(
+        circle at 12% 8%,
+        rgba(205, 122, 81, 0.13),
+        transparent 45%
+      ),
+      radial-gradient(circle at 88% 0%, rgba(147, 163, 124, 0.1), transparent 40%),
+      radial-gradient(circle at 50% 100%, rgba(205, 122, 81, 0.05), transparent 55%);
+  }
+
+  .hairline {
+    border-color: var(--color-line);
+  }
+
+  .link-quiet {
+    position: relative;
+    transition: color 180ms ease;
+  }
+
+  .link-quiet::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -0.15rem;
+    height: 1px;
+    width: 100%;
+    background-color: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 240ms ease;
+  }
+
+  .link-quiet:hover::after {
+    transform: scaleX(1);
+  }
+
+  .card-lift {
+    transition: transform 260ms ease, box-shadow 260ms ease, border-color 260ms ease;
+  }
+
+  .card-lift:hover {
+    transform: translateY(-4px);
+    border-color: rgba(205, 122, 81, 0.45);
+    box-shadow: 0 28px 60px -34px rgba(0, 0, 0, 0.9);
+  }
+
+  .fade-up {
+    animation: fade-up 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .fade-up-2 {
+    animation: fade-up 700ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+  }
+
+  .fade-up-3 {
+    animation: fade-up 700ms cubic-bezier(0.22, 1, 0.36, 1) 220ms both;
+  }
+
+  .field {
+    width: 100%;
+    border-radius: 0.125rem;
+    border: 1px solid var(--color-line);
+    background-color: rgba(255, 255, 255, 0.045);
+    padding: 0.75rem 0.875rem;
+    font-size: 0.9375rem;
+    color: var(--color-ink);
+    outline: none;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+  }
+
+  .field:focus {
+    border-color: var(--color-clay);
+    box-shadow: 0 0 0 3px rgba(205, 122, 81, 0.18);
+  }
+
+  .field::placeholder {
+    color: color-mix(in srgb, var(--color-muted) 80%, transparent);
+  }
+
+  .field option {
+    background-color: var(--color-paper-2);
+    color: var(--color-ink);
+  }
+
+  .field-label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    margin-bottom: 0.4rem;
+  }
+
+  .prose-literary p {
+    font-family: var(--font-reading);
+    margin-bottom: 1.35rem;
+    font-size: 1.0625rem;
+    line-height: 1.95;
+    color: #e0d5c3;
+  }
+
+  @media (min-width: 768px) {
+    .prose-literary p {
+      font-size: 1.125rem;
+    }
+  }
+
+  .prose-literary p:last-child {
+    margin-bottom: 0;
+  }
+
+    /* ---------------- leather & premium surfaces ---------------- */
+
+      .leather {
+    position: relative;
+    background-color: #17130f;
+    background-image: linear-gradient(160deg, rgba(24, 18, 13, 0.82), rgba(11, 9, 7, 0.9)),
+      url("/images/leather.png");
+    background-size: cover, 420px;
+    background-blend-mode: multiply, normal;
+    box-shadow: inset 0 1px 0 rgba(255, 236, 208, 0.07),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.75);
+  }
+
+  .leather-panel {
+    background-color: #1a1510;
+    background-image: linear-gradient(180deg, rgba(28, 22, 16, 0.85), rgba(15, 12, 9, 0.92)),
+      url("/images/leather.png");
+    background-size: cover, 360px;
+    background-blend-mode: multiply, normal;
+    border: 1px solid rgba(205, 122, 81, 0.35);
+    box-shadow: 0 30px 70px -50px rgba(0, 0, 0, 0.95),
+      inset 0 1px 0 rgba(255, 240, 214, 0.06);
+  }
+
+
+  /* Flat, calm surface for long reading — no texture behind the text */
+  .reading-surface {
+    position: relative;
+    background: linear-gradient(180deg, #1b1712 0%, #141110 100%);
+    border: 1px solid rgba(205, 122, 81, 0.3);
+    box-shadow: inset 0 1px 0 rgba(255, 240, 214, 0.06),
+      0 40px 80px -60px rgba(0, 0, 0, 0.9);
+  }
+
+  .reading-surface::before {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    border: 1px solid rgba(243, 236, 221, 0.1);
+    pointer-events: none;
+  }
+
+  .reading-surface > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .gold-rule {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(205, 122, 81, 0.65), transparent);
+  }
+
+  /* Double gold frame around photos */
+  .frame-ornate {
+    position: relative;
+    background: linear-gradient(180deg, rgba(43, 32, 23, 0.95), rgba(22, 17, 13, 0.98));
+    border: 1px solid rgba(205, 122, 81, 0.55);
+    box-shadow: 0 34px 70px -48px rgba(0, 0, 0, 0.95);
+  }
+
+  .frame-ornate::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border: 1px solid rgba(243, 236, 221, 0.25);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .frame-ornate::after {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    pointer-events: none;
+    z-index: 2;
+    background-image: linear-gradient(rgba(227, 154, 114, 0.95), rgba(227, 154, 114, 0.95)),
+      linear-gradient(rgba(227, 154, 114, 0.95), rgba(227, 154, 114, 0.95)),
+      linear-gradient(rgba(227, 154, 114, 0.95), rgba(227, 154, 114, 0.95)),
+      linear-gradient(rgba(227, 154, 114, 0.95), rgba(227, 154, 114, 0.95)),
+      linear-gradient(rgba(227, 154, 114, 0.95), rgba(227, 154, 114, 0.95)),
+      linear-gradient(rgba(227, 154, 114, 0.95), rgba(227, 154, 114, 0.95)),
+      linear-gradient(rgba(227, 154, 114, 0.95), rgba(227, 154, 114, 0.95)),
+      linear-gradient(rgba(227, 154, 114, 0.95), rgba(227, 154, 114, 0.95));
+    background-repeat: no-repeat;
+    background-size: 16px 1px, 1px 16px, 16px 1px, 1px 16px, 16px 1px, 1px 16px,
+      16px 1px, 1px 16px;
+    background-position: left top, left top, right top, right top, left bottom,
+      left bottom, right bottom, right bottom;
+  }
+
+  .frame-ornate img,
+  .frame-ornate > span {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Поднимаем подписи поверх золотой рамки */
+  .frame-ornate > div {
+    z-index: 10;
+  }
+
+  .frame-ornate > span {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Fine chapter rule with a lozenge in the middle */
+  .ornament-rule {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    color: rgba(205, 122, 81, 0.7);
+  }
+
+  .ornament-rule::before,
+  .ornament-rule::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(205, 122, 81, 0.45), transparent);
+  }
+
+  .ornament-rule span {
+    width: 5px;
+    height: 5px;
+    transform: rotate(45deg);
+    background: rgba(205, 122, 81, 0.8);
+  }
+
+  .masonry {
+    column-count: 2;
+    column-gap: 0.85rem;
+  }
+
+  @media (min-width: 768px) {
+    .masonry {
+      column-count: 3;
+    }
+  }
+
+  .masonry > * {
+    break-inside: avoid;
+    margin-bottom: 0.85rem;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-up,
+  .fade-up-2,
+  .fade-up-3 {
+    animation: none;
+  }
+  .card-lift:hover {
+    transform: none;
+  }
+}
+/* Центральная рабочая область — полупрозрачный лист старой бумаги в рамке */
+
+.book-sheet {
+  width: 100%;
+  max-width: 74rem;
+  margin-inline: auto;
+  min-height: 100vh;
+  background-color: rgba(34, 25, 18, 0.85);
+  background-image:
+    radial-gradient(ellipse at center, rgba(52, 39, 28, 0.4) 30%, rgba(18, 13, 9, 0.65) 100%);
+  color: #f0e6d6;
+  border-inline: 1px solid rgba(217, 130, 84, 0.45);
+  box-shadow:
+    0 0 85px rgba(0, 0, 0, 0.92),
+    inset 0 0 0 5px rgba(34, 25, 18, 0.5),
+    inset 0 0 0 6px rgba(217, 130, 84, 0.25);
+}
+
+
+/* Текст стихов и биографии — светло-кремовый на тёмном фоне */
+.book-sheet .poem-text {
+  color: #f0e6d6 !important;
+}
+.book-sheet .poem-text-preview {
+  color: #d6c8b4 !important;
+}
+.book-sheet .prose-literary p {
+  color: #e6dac8 !important;
+}
+.book-sheet .reading-surface {
+  background: rgba(36, 27, 20, 0.85) !important;
+  border-color: rgba(217, 130, 84, 0.35) !important;
+}
+.book-sheet .leather,
+.book-sheet .leather-panel {
+  background-color: rgba(46, 35, 26, 0.65) !important;
+  background-image: none !important;
+}
+
+/* Убираем лишние глухие чёрные полосы внутри листа, оставляя тонкие разделители */
+.book-sheet .bg-paper,
+.book-sheet .bg-paper-2\/60,
+.book-sheet .bg-paper-2\/40,
+.book-sheet .leather {
+  background-color: rgba(255, 244, 228, 0.025) !important;
+  background-image: none !important;
+}
+
+/* Непрозрачная верхняя шапка с текстурой кожи */
+.book-sheet header,
+.book-sheet header.leather {
+  background-color: #241911 !important;
+  background-image:
+    linear-gradient(180deg, rgba(60, 41, 28, 0.35), rgba(24, 16, 11, 0.65)),
+    url("/images/leather.png") !important;
+  background-size: cover, 320px 320px !important;
+  background-repeat: no-repeat, repeat !important;
+  background-blend-mode: soft-light, normal !important;
+  border-bottom: 1px solid rgba(217, 130, 84, 0.45) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65) !important;
+}
+
+
+
+
+/* gallery-fix-rules */
+.book-sheet a[href^="/gallery/"] img {
+  width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+  object-fit: contain !important;
+}
+.fixed.inset-0 img {
+  max-width: 88vw !important;
+  max-height: 82vh !important;
+  width: auto !important;
+  height: auto !important;
+  object-fit: contain !important;
+}
+
+/* admin-gallery-natural-ratio */
+.book-sheet img[src^="/media/"] {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: auto !important;
+  object-fit: contain !important;
+}
+
+/* admin-album-cover-hover */
+.admin-album-cover-link {
+  display: block;
+  overflow: hidden;
+  cursor: pointer;
+}
+.admin-album-cover-link img {
+  transition: transform 0.5s ease-out !important;
+}
+.admin-album-cover-link:hover img {
+  transform: scale(1.03) !important;
+}
+
+.book-sheet article:has(.admin-album-cover-link):hover {
+  border: 1px solid #d98254 !important;
+}
+
+/* admin-album-card-border-hover */
+.book-sheet article:has(.admin-album-cover-link) {
+  border: 1px solid rgba(255, 244, 228, 0.14) !important;
+  transition: border-color 0.2s ease !important;
+}
+.book-sheet article:has(.admin-album-cover-link):hover {
+  border: 1px solid #d98254 !important;
+}
