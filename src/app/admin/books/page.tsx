@@ -199,10 +199,10 @@ export default async function AdminBooksPage({
                   <img
                     src={b.cover_url}
                     alt={b.title}
-                    className="h-14 w-10 border border-line object-cover"
+                    style={{ width: 40, height: 56 }} className="shrink-0 border border-line object-cover"
                   />
                 ) : (
-                  <div className="flex h-14 w-10 items-center justify-center border border-line text-[0.55rem] uppercase text-muted">
+                  <div style={{ width: 40, height: 56 }} className="flex shrink-0 items-center justify-center border border-line text-[0.55rem] uppercase text-muted">
                     PDF
                   </div>
                 )}
