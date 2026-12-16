@@ -7,8 +7,9 @@ export default async function BooksPage() {
   const pool = new Pool({ connectionString: process.env.DATABASE_URL });
   let books: PdfBookItem[] = [];
   try {
+    await pool.query("ALTER TABLE pdf_books ADD COLUMN IF NOT EXISTS sort_order INTEGER NOT NULL DEFAULT 0");
     const res = await pool.query(
-      "SELECT id, title, year, description, file_url, cover_url FROM pdf_books ORDER BY year DESC NULLS LAST, id DESC"
+      "SELECT id, title, year, description, file_url, cover_url FROM pdf_books ORDER BY sort_order ASC, id DESC"
     );
     books = res.rows;
   } catch {

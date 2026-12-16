@@ -21,6 +21,19 @@ async function writeUploadedFile(file: File, fullPath: string) {
   fs.writeFileSync(fullPath, Buffer.from(await file.arrayBuffer()));
 }
 
+async function ensureSortOrder(pool: Pool) {
+  await pool.query("ALTER TABLE pdf_books ADD COLUMN IF NOT EXISTS sort_order INTEGER NOT NULL DEFAULT 0");
+  const check = await pool.query("SELECT COUNT(*) FILTER (WHERE sort_order <> 0)::int AS non_zero FROM pdf_books");
+  if ((check.rows[0]?.non_zero ?? 0) === 0) {
+    await pool.query(`
+      WITH ranked AS (
+        SELECT id, ROW_NUMBER() OVER (ORDER BY id DESC) AS rn FROM pdf_books
+      )
+      UPDATE pdf_books SET sort_order = ranked.rn FROM ranked WHERE pdf_books.id = ranked.id
+    `);
+  }
+}
+
 async function uploadBookAction(formData: FormData) {
   "use server";
   await requireAdmin();
@@ -48,9 +61,12 @@ async function uploadBookAction(formData: FormData) {
   }
 
   const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+  await ensureSortOrder(pool);
+  const minRes = await pool.query("SELECT COALESCE(MIN(sort_order), 1) - 1 AS next_order FROM pdf_books");
+  const nextOrder = Number(minRes.rows[0]?.next_order ?? 0);
   await pool.query(
-    "INSERT INTO pdf_books (title, description, year, file_url, cover_url) VALUES ($1, $2, $3, $4, $5)",
-    [title, description, year, `/uploads/books/${safePdf}`, coverUrl]
+    "INSERT INTO pdf_books (title, description, year, file_url, cover_url, sort_order) VALUES ($1, $2, $3, $4, $5, $6)",
+    [title, description, year, `/uploads/books/${safePdf}`, coverUrl, nextOrder]
   );
   await pool.end();
   revalidatePath("/books");
@@ -110,6 +126,33 @@ async function updateBookAction(formData: FormData) {
   redirect("/admin/books?updated=1");
 }
 
+async function moveBookAction(formData: FormData) {
+  "use server";
+  await requireAdmin();
+  const id = Number(formData.get("id"));
+  const dir = String(formData.get("dir") ?? "");
+  if (!id || (dir !== "up" && dir !== "down")) redirect("/admin/books");
+
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+  try {
+    await ensureSortOrder(pool);
+    const rows = (await pool.query("SELECT id, sort_order FROM pdf_books ORDER BY sort_order ASC, id DESC")).rows;
+    const idx = rows.findIndex((r) => Number(r.id) === id);
+    const swapIdx = dir === "up" ? idx - 1 : idx + 1;
+    if (idx !== -1 && swapIdx >= 0 && swapIdx < rows.length) {
+      const a = rows[idx];
+      const b = rows[swapIdx];
+      await pool.query("UPDATE pdf_books SET sort_order = $1 WHERE id = $2", [b.sort_order, a.id]);
+      await pool.query("UPDATE pdf_books SET sort_order = $1 WHERE id = $2", [a.sort_order, b.id]);
+    }
+  } finally {
+    await pool.end();
+  }
+  revalidatePath("/books");
+  revalidatePath("/admin/books");
+  redirect("/admin/books");
+}
+
 async function deleteBookAction(formData: FormData) {
   "use server";
   await requireAdmin();
@@ -139,9 +182,10 @@ export default async function AdminBooksPage({
     cover_url: string | null;
   }> = [];
   try {
+    await ensureSortOrder(pool);
     books = (
       await pool.query(
-        "SELECT id, title, year, description, file_url, cover_url FROM pdf_books ORDER BY id DESC"
+        "SELECT id, title, year, description, file_url, cover_url FROM pdf_books ORDER BY sort_order ASC, id DESC"
       )
     ).rows;
   } catch {
@@ -191,7 +235,7 @@ export default async function AdminBooksPage({
       </form>
 
       <div className="space-y-4">
-        {books.map((b) => (
+        {books.map((b, idx) => (
           <div key={b.id} className="border border-line bg-white/[0.02] p-4">
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-4">
@@ -213,12 +257,38 @@ export default async function AdminBooksPage({
                   {b.title} {b.year ? `(${b.year})` : ""}
                 </span>
               </div>
-              <form action={deleteBookAction}>
-                <input type="hidden" name="id" value={b.id} />
-                <button type="submit" formAction={deleteBookAction} className="text-xs uppercase text-clay">
-                  Удалить
-                </button>
-              </form>
+              <div className="flex items-center gap-2">
+                <form action={moveBookAction}>
+                  <input type="hidden" name="id" value={b.id} />
+                  <input type="hidden" name="dir" value="up" />
+                  <button
+                    type="submit"
+                    disabled={idx === 0}
+                    title="Выше"
+                    className="border border-line px-2.5 py-1 text-xs text-ink-2 transition-colors hover:border-clay hover:text-clay disabled:opacity-30"
+                  >
+                    ↑
+                  </button>
+                </form>
+                <form action={moveBookAction}>
+                  <input type="hidden" name="id" value={b.id} />
+                  <input type="hidden" name="dir" value="down" />
+                  <button
+                    type="submit"
+                    disabled={idx === books.length - 1}
+                    title="Ниже"
+                    className="border border-line px-2.5 py-1 text-xs text-ink-2 transition-colors hover:border-clay hover:text-clay disabled:opacity-30"
+                  >
+                    ↓
+                  </button>
+                </form>
+                <form action={deleteBookAction}>
+                  <input type="hidden" name="id" value={b.id} />
+                  <button type="submit" className="ml-2 text-xs uppercase text-clay hover:underline">
+                    Удалить
+                  </button>
+                </form>
+              </div>
             </div>
 
             <details className="mt-4 border-t border-line/60 pt-3">
