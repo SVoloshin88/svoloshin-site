@@ -199,7 +199,10 @@ export default async function AdminBooksPage({
                   <img
                     src={b.cover_url}
                     alt={b.title}
-                    style={{ width: 40, height: 56 }} className="shrink-0 border border-line object-cover"
+                    width={40}
+                    height={56}
+                    style={{ width: "40px", height: "56px", maxWidth: "40px", maxHeight: "56px" }}
+                    className="shrink-0 border border-line object-cover"
                   />
                 ) : (
                   <div style={{ width: 40, height: 56 }} className="flex shrink-0 items-center justify-center border border-line text-[0.55rem] uppercase text-muted">
@@ -212,7 +215,7 @@ export default async function AdminBooksPage({
               </div>
               <form action={deleteBookAction}>
                 <input type="hidden" name="id" value={b.id} />
-                <button type="submit" className="text-xs uppercase text-clay">
+                <button type="submit" formAction={deleteBookAction} className="text-xs uppercase text-clay">
                   Удалить
                 </button>
               </form>
