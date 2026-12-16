@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { Pool } from "pg";
 import { requireAdmin } from "@/lib/auth";
+import { saveImage } from "@/lib/site-content";
 import { PdfPicker } from "@/components/admin/pdf-picker";
 import { EditBookFiles } from "@/components/admin/edit-book-files";
 
@@ -42,10 +43,8 @@ async function uploadBookAction(formData: FormData) {
   await writeUploadedFile(pdfFile, path.join(dir, safePdf));
 
   let coverUrl: string | null = null;
-  const safeCover = pickCoverName(coverFile, stamp);
-  if (safeCover && coverFile instanceof File) {
-    await writeUploadedFile(coverFile, path.join(dir, safeCover));
-    coverUrl = `/uploads/books/${safeCover}`;
+  if (coverFile instanceof File && coverFile.size > 0) {
+    coverUrl = await saveImage(coverFile);
   }
 
   const pool = new Pool({ connectionString: process.env.DATABASE_URL });
@@ -86,21 +85,18 @@ async function updateBookAction(formData: FormData) {
   }
 
   const stamp = Date.now();
-  const dir = path.join(process.cwd(), "public", "uploads", "books");
-  fs.mkdirSync(dir, { recursive: true });
-
   let fileUrl: string = existing.rows[0].file_url;
   if (pdfFile instanceof File && pdfFile.size > 0) {
+    const dir = path.join(process.cwd(), "public", "uploads", "books");
+    fs.mkdirSync(dir, { recursive: true });
     const safePdf = `book-${stamp}.pdf`;
     await writeUploadedFile(pdfFile, path.join(dir, safePdf));
     fileUrl = `/uploads/books/${safePdf}`;
   }
 
   let coverUrl: string | null = removeCover ? null : existing.rows[0].cover_url;
-  const safeCover = pickCoverName(coverFile, stamp);
-  if (safeCover && coverFile instanceof File) {
-    await writeUploadedFile(coverFile, path.join(dir, safeCover));
-    coverUrl = `/uploads/books/${safeCover}`;
+  if (coverFile instanceof File && coverFile.size > 0) {
+    coverUrl = await saveImage(coverFile);
   }
 
   await pool.query(
