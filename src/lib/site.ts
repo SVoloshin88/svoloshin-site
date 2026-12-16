@@ -4,7 +4,7 @@ export const site = {
   shortName: "С. Волошин",
   monogram: "СВ",
   tagline: "Стихи, книги, эссе",
-  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, ""),
+  url: (process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://vercel.app")).replace(/\/$/, ""),
 } as const;
 
 export const contactNote =
