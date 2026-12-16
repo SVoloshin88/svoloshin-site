@@ -201,7 +201,7 @@ export default async function AdminBooksPage({
                     alt={b.title}
                     width={40}
                     height={56}
-                    style={{ width: "40px", height: "56px", maxWidth: "40px", maxHeight: "56px" }}
+                    style={{ width: "40px", height: "56px", maxWidth: "40px", maxHeight: "56px", minWidth: "40px" }}
                     className="shrink-0 border border-line object-cover"
                   />
                 ) : (
